@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Parábola en vivo con cámara</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Parábola en vivo</h1>
+  <span id="badge" class="badge">Cámara apagada</span>
+</header>
+
+<main>
+  <section class="video-wrap" id="videoWrap">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="ov"></canvas>
+    <div id="hud">— fps</div>
+  </section>
+
+  <p id="ayuda" class="ayuda">Pulsa <b>Iniciar cámara</b>.</p>
+
+  <section class="panel">
+    <div class="fila">
+      <button id="btnCam" class="primario">Iniciar cámara</button>
+      <button id="btnCal" disabled>1 · Calibrar escala</button>
+      <button id="btnArmar" disabled>2 · Capturar</button>
+      <button id="btnFin" disabled>Finalizar</button>
+      <button id="btnReset" disabled>Reiniciar</button>
+    </div>
+
+    <div id="calForm" class="fila oculto">
+      <label>Distancia real entre A y B:
+        <input id="calCm" type="number" min="1" step="0.1" value="100" inputmode="decimal"> cm
+      </label>
+      <button id="calOk" class="primario">Aceptar</button>
+    </div>
+
+    <details>
+      <summary>Ajustes</summary>
+      <div class="ajustes">
+        <label>Cámara <select id="selCam"></select></label>
+        <label>Resolución de análisis
+          <select id="selRes">
+            <option value="auto" selected>Automática (la mayor que mantenga 60 fps)</option>
+            <option value="0">Nativa (igual que la cámara)</option>
+            <option value="640">640 px</option>
+            <option value="480">480 px</option>
+            <option value="320">320 px (más rápido)</option>
+          </select>
+        </label>
+        <label>Umbral de detección: <b id="thrVal">45</b>
+          <input id="thr" type="range" min="15" max="120" value="45">
+          <small>Más bajo = más sensible.</small>
+        </label>
+        <label>Método de la ecuación
+          <select id="selMetodo">
+            <option value="tres" selected>Exacta con los 3 puntos marcados</option>
+            <option value="lsq">Mínimos cuadrados (todos los puntos)</option>
+          </select>
+        </label>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" id="resultados">
+    <h2>Resultados <small>(todo en cm)</small></h2>
+    <div id="resVacio">Aún no hay trayectoria.</div>
+    <dl id="resDatos" class="oculto"></dl>
+    <div id="pyEstado" class="py"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Plano cartesiano</h2>
+    <canvas id="plano"></canvas>
+    <ul class="leyenda">
+      <li><i style="background:#ffd23f"></i>Parábola</li>
+      <li><i style="background:#ff4d6d"></i>Puntos P1–P3</li>
+      <li><i style="background:#4cc9f0"></i>Vértice V</li>
+      <li><i style="background:#7CFC00"></i>Foco F</li>
+      <li><i style="background:#c77dff"></i>Directriz</li>
+      <li><i style="background:#ff9f1c"></i>Lado recto LR y sus extremos</li>
+    </ul>
+  </section>
+
+  <section class="panel notas">
+    <h2>Para medir bien</h2>
+    <ol>
+      <li>Coloca el dispositivo <b>fijo</b>, de frente y a nivel, mirando perpendicular al plano donde vuela el objeto.</li>
+      <li>Pon una regla o cinta de medir <b>en ese mismo plano</b> (cuanto más larga, mejor). Pulsa <b>Calibrar</b>, toca los extremos A y B y escribe su distancia real. A será el origen (0, 0).</li>
+      <li>Pulsa <b>Capturar</b> y lanza el objeto. Al perderse de vista, la captura termina sola.</li>
+      <li>Mantén la escena estática y con buena luz; el objeto debe contrastar con el fondo.</li>
+    </ol>
+  </section>
+</main>
+
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
